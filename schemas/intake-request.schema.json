@@ -15,18 +15,65 @@
     "requestedOperations"
   ],
   "properties": {
-    "intakeId": { "type": "string", "minLength": 1 },
-    "sourcePath": { "type": "string", "minLength": 1 },
-    "sourceKind": { "type": "string", "enum": ["document", "directory", "notes", "export"] },
-    "sensitivity": { "type": "string", "enum": ["public", "internal", "confidential", "restricted"] },
-    "ownerApproved": { "type": "boolean" },
-    "intendedUse": { "type": "string", "minLength": 1 },
-    "targetBrain": { "type": "string", "enum": ["enterprise", "workspace", "personal", "quarantine"] },
-    "projectRef": { "type": ["string", "null"] },
+    "intakeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourcePath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceKind": {
+      "type": "string",
+      "enum": [
+        "document",
+        "directory",
+        "notes",
+        "export"
+      ]
+    },
+    "sensitivity": {
+      "type": "string",
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ]
+    },
+    "ownerApproved": {
+      "type": "boolean"
+    },
+    "intendedUse": {
+      "type": "string",
+      "minLength": 1
+    },
+    "targetBrain": {
+      "type": "string",
+      "enum": [
+        "enterprise",
+        "workspace",
+        "personal",
+        "quarantine"
+      ]
+    },
+    "projectRef": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "requestedOperations": {
       "type": "array",
       "minItems": 1,
-      "items": { "type": "string", "enum": ["classify", "route", "review"] }
+      "items": {
+        "type": "string",
+        "enum": [
+          "classify",
+          "route",
+          "review"
+        ]
+      }
     }
   }
 }

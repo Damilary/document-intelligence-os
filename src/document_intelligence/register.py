@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from ._version import SCHEMA_VERSION
 from .hashing import sha256_bytes, sha256_file
-
-SCHEMA_VERSION = "1.0.0"
+from .intake import verify_receipt
 
 CLASSIFICATIONS: tuple[str, ...] = (
     "VERIFIED_CURRENT",
@@ -35,7 +35,7 @@ CLASSIFICATION_DEFINITIONS: dict[str, str] = {
 
 
 def _utc_now_iso() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def build_answer_register(
@@ -52,7 +52,22 @@ def build_answer_register(
     Fails closed if any question is missing an answer, uses an invalid classification,
     references an unknown evidence ID, or omits a required gate on OWNER_ONLY_UNKNOWN.
     """
+    receipt_report = verify_receipt(receipt)
+    if not receipt_report["valid"]:
+        raise ValueError(f"Invalid receipt: {receipt_report['errors']}")
+    required_boundaries = (
+        "providerCalls", "llmCalls", "cloudWrites",
+        "automaticPromotions", "rawSourceBodiesPersisted",
+    )
+    for boundary in required_boundaries:
+        if receipt.get("boundaries", {}).get(boundary) != 0:
+            raise ValueError(f"Receipt boundary violation: {boundary} must be 0.")
+
     questions = [cand for cand in receipt.get("candidates", []) if cand.get("type") == "question"]
+    question_ids = {cand["candidateId"] for cand in questions}
+    orphan_answers = sorted(set(answers_by_id) - question_ids)
+    if orphan_answers:
+        raise ValueError(f"Orphan answers do not match question candidate IDs: {orphan_answers}")
     if not questions:
         raise ValueError("Receipt contains no question candidates to map.")
 
@@ -135,6 +150,13 @@ def build_answer_register(
         "mappedQuestions": len(entries),
         "automaticPromotions": 0,
         "providerCalls": 0,
+        "boundaries": {
+            "providerCalls": 0,
+            "llmCalls": 0,
+            "cloudWrites": 0,
+            "automaticPromotions": 0,
+            "rawSourceBodiesPersisted": 0,
+        },
         "entries": entries,
     }
 
@@ -188,8 +210,8 @@ def render_register_markdown(register: dict[str, Any]) -> str:
                     _escape_md_cell(entry["question"]),
                     entry["classification"],
                     _escape_md_cell(entry["answer"]),
-                    ", ".join(entry["evidenceBasis"]),
-                    entry["promotionOrInputGate"],
+                    _escape_md_cell(", ".join(entry["evidenceBasis"])),
+                    _escape_md_cell(entry["promotionOrInputGate"]),
                 ]
             )
             + " |"
@@ -200,9 +222,11 @@ def render_register_markdown(register: dict[str, Any]) -> str:
             "",
             "## Interpretation rule",
             "",
-            "A STRONG_INFERENCE entry is a reasoned synthesis, not a settled fact or authority grant. "
-            "An OWNER_ONLY_UNKNOWN entry stays unknown until the owner supplies it through an approved lane. "
-            "A RESEARCH_REQUIRED entry requires fresh primary-source verification when active.",
+            (
+                "A STRONG_INFERENCE entry is a reasoned synthesis, not a settled fact or authority grant. "
+                "An OWNER_ONLY_UNKNOWN entry stays unknown until the owner supplies it through an approved lane. "
+                "A RESEARCH_REQUIRED entry requires fresh primary-source verification when active."
+            ),
             "",
         ]
     )
@@ -246,9 +270,11 @@ def write_register_bundle(
             },
         ],
         "boundaries": {
-            "automaticPromotions": 0,
             "providerCalls": 0,
+            "llmCalls": 0,
             "cloudWrites": 0,
+            "automaticPromotions": 0,
+            "rawSourceBodiesPersisted": 0,
             "rawSourceCopiedToOutput": False,
         },
     }
@@ -257,14 +283,50 @@ def write_register_bundle(
 
 
 def verify_manifest(manifest_path: Path) -> dict[str, Any]:
-    """Verify every file recorded in a register manifest against its SHA-256 and byte size."""
+    """Verify manifest entries with path containment, symlink, hash, and byte-size checks."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     base_dir = manifest_path.parent
     errors: list[str] = []
     checked: list[dict[str, Any]] = []
 
+    if base_dir.is_symlink():
+        errors.append("SYMLINK_BASE: manifest directory must not be a symlink")
+        return {"valid": False, "checkedFiles": checked, "errors": errors}
+    root = base_dir.resolve()
     for record in manifest.get("files", []):
-        target = base_dir / record["path"]
+        relative_text = str(record.get("path", ""))
+        relative = Path(relative_text)
+        windows_relative = PureWindowsPath(relative_text)
+        if (
+            not relative_text
+            or relative.is_absolute()
+            or windows_relative.is_absolute()
+            or bool(windows_relative.drive or windows_relative.root)
+            or "\\" in relative_text
+            or ".." in relative.parts
+            or ".." in windows_relative.parts
+        ):
+            errors.append(f"UNSAFE_PATH: {relative_text}")
+            checked.append({"path": relative_text, "ok": False, "reason": "UNSAFE_PATH"})
+            continue
+        target = base_dir / relative
+        current = base_dir
+        symlink_found = False
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                symlink_found = True
+                break
+        if symlink_found:
+            errors.append(f"SYMLINK_PATH: {relative_text}")
+            checked.append({"path": relative_text, "ok": False, "reason": "SYMLINK"})
+            continue
+        resolved = target.resolve()
+        if not resolved.is_relative_to(root):
+            errors.append(f"UNSAFE_PATH: {relative_text}")
+            checked.append({"path": relative_text, "ok": False, "reason": "OUTSIDE_ROOT"})
+            continue
+        target = resolved
         if not target.is_file():
             errors.append(f"MISSING_FILE: {record['path']}")
             checked.append({"path": record["path"], "ok": False, "reason": "MISSING"})

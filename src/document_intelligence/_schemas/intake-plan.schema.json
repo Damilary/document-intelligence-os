@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Damilary/document-intelligence-os/schemas/intake-plan.schema.json",
+  "title": "Document Intelligence Intake Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "intakeId",
+    "state",
+    "source",
+    "route",
+    "requiredGates",
+    "hardStops",
+    "boundaries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "intakeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "routed",
+        "blocked"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourcePath",
+        "sourceKind",
+        "sensitivity",
+        "sha256",
+        "bytes",
+        "observedAt",
+        "ownerApproved"
+      ],
+      "properties": {
+        "sourcePath": {
+          "type": "string"
+        },
+        "sourceKind": {
+          "type": "string",
+          "enum": [
+            "document",
+            "directory",
+            "notes",
+            "export"
+          ]
+        },
+        "sensitivity": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observedAt": {
+          "type": "string"
+        },
+        "ownerApproved": {
+          "type": "boolean"
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetBrain",
+        "adapter",
+        "projectRef",
+        "repositoryPromotionAllowed"
+      ],
+      "properties": {
+        "targetBrain": {
+          "type": "string",
+          "enum": [
+            "enterprise",
+            "workspace",
+            "personal",
+            "quarantine"
+          ]
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "projectRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repositoryPromotionAllowed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "requiredGates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hardStops": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "externalCalls",
+        "cloudWrites",
+        "automaticPromotions",
+        "sourceMutations"
+      ],
+      "properties": {
+        "externalCalls": {
+          "const": 0
+        },
+        "cloudWrites": {
+          "const": 0
+        },
+        "automaticPromotions": {
+          "const": 0
+        },
+        "sourceMutations": {
+          "const": 0
+        }
+      }
+    }
+  }
+}

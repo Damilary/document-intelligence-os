@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Damilary/document-intelligence-os/schemas/intake-request.schema.json",
+  "title": "Document Intelligence Intake Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "intakeId",
+    "sourcePath",
+    "sourceKind",
+    "sensitivity",
+    "ownerApproved",
+    "intendedUse",
+    "targetBrain",
+    "requestedOperations"
+  ],
+  "properties": {
+    "intakeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourcePath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceKind": {
+      "type": "string",
+      "enum": [
+        "document",
+        "directory",
+        "notes",
+        "export"
+      ]
+    },
+    "sensitivity": {
+      "type": "string",
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ]
+    },
+    "ownerApproved": {
+      "type": "boolean"
+    },
+    "intendedUse": {
+      "type": "string",
+      "minLength": 1
+    },
+    "targetBrain": {
+      "type": "string",
+      "enum": [
+        "enterprise",
+        "workspace",
+        "personal",
+        "quarantine"
+      ]
+    },
+    "projectRef": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "requestedOperations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "classify",
+          "route",
+          "review"
+        ]
+      }
+    }
+  }
+}

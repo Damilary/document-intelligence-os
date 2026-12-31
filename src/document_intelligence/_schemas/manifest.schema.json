@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Damilary/document-intelligence-os/schemas/manifest.schema.json",
+  "title": "Document Intelligence Register Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "sourceRunId",
+    "sourceReceiptSha256",
+    "mappedQuestions",
+    "counts",
+    "files",
+    "boundaries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "sourceRunId": {
+      "type": "string"
+    },
+    "sourceReceiptSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "mappedQuestions": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "VERIFIED_CURRENT",
+        "STRONG_INFERENCE",
+        "OWNER_ONLY_UNKNOWN",
+        "RESEARCH_REQUIRED"
+      ],
+      "properties": {
+        "VERIFIED_CURRENT": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "STRONG_INFERENCE": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "OWNER_ONLY_UNKNOWN": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "RESEARCH_REQUIRED": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automaticPromotions",
+        "providerCalls",
+        "cloudWrites",
+        "rawSourceCopiedToOutput",
+        "llmCalls",
+        "rawSourceBodiesPersisted"
+      ],
+      "properties": {
+        "automaticPromotions": {
+          "const": 0
+        },
+        "providerCalls": {
+          "const": 0
+        },
+        "cloudWrites": {
+          "const": 0
+        },
+        "rawSourceCopiedToOutput": {
+          "const": false
+        },
+        "llmCalls": {
+          "const": 0
+        },
+        "rawSourceBodiesPersisted": {
+          "const": 0
+        }
+      }
+    }
+  }
+}
