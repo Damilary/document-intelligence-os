@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format follows Keep a Changelog and Semantic Versioning.
 
+## [0.1.1] - 2026-12-31
+
+### Fixed
+- Restored the canonical Apache-2.0 license and PEP 639 package metadata.
+- Hardened secret filtering, path containment, receipt validation, and register generation.
+- Corrected contradiction polarity detection and expanded multi-source conflict reporting.
+- Made CLI intake reproducible with an explicit as-of timestamp and fail-closed plan gate.
+- Packaged schemas in wheels and added isolated wheel validation to CI.
+- Expanded repository hygiene checks and regression coverage.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added
@@ -12,7 +22,7 @@ The format follows Keep a Changelog and Semantic Versioning.
 - Deterministic local corpus intake (`doc-intel intake`) supporting `.md`, `.markdown`, and `.txt` files.
 - Secret-like line detection and exclusion before candidate persistence.
 - Deduplication and narrow cross-file contradiction detection (polarity and key-value conflicts).
-- SHA-256 canonical receipt signing and live source revision-lock verification (`doc-intel verify-receipt`).
+- unkeyed canonical receipt SHA-256 integrity digest and live source revision-lock verification (`doc-intel verify-receipt`).
 - Classified question-to-answer register builder (`doc-intel build-register`) enforcing `VERIFIED_CURRENT`, `STRONG_INFERENCE`, `OWNER_ONLY_UNKNOWN`, and `RESEARCH_REQUIRED`.
 - Draft 2020-12 JSON Schemas for all core artifacts under `schemas/`.
 - Fictional Harborline Studio demonstration pack under `examples/fictional-founder-pack/`.

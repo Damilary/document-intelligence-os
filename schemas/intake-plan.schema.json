@@ -15,44 +15,140 @@
     "boundaries"
   ],
   "properties": {
-    "schemaVersion": { "type": "string" },
-    "intakeId": { "type": "string", "minLength": 1 },
-    "state": { "type": "string", "enum": ["routed", "blocked"] },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "intakeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "routed",
+        "blocked"
+      ]
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sourcePath", "sourceKind", "sensitivity", "sha256", "bytes", "observedAt"],
+      "required": [
+        "sourcePath",
+        "sourceKind",
+        "sensitivity",
+        "sha256",
+        "bytes",
+        "observedAt",
+        "ownerApproved"
+      ],
       "properties": {
-        "sourcePath": { "type": "string" },
-        "sourceKind": { "type": "string", "enum": ["document", "directory", "notes", "export"] },
-        "sensitivity": { "type": "string", "enum": ["public", "internal", "confidential", "restricted"] },
-        "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
-        "bytes": { "type": "integer", "minimum": 0 },
-        "observedAt": { "type": "string" }
+        "sourcePath": {
+          "type": "string"
+        },
+        "sourceKind": {
+          "type": "string",
+          "enum": [
+            "document",
+            "directory",
+            "notes",
+            "export"
+          ]
+        },
+        "sensitivity": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observedAt": {
+          "type": "string"
+        },
+        "ownerApproved": {
+          "type": "boolean"
+        }
       }
     },
     "route": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["targetBrain", "adapter", "projectRef", "repositoryPromotionAllowed"],
+      "required": [
+        "targetBrain",
+        "adapter",
+        "projectRef",
+        "repositoryPromotionAllowed"
+      ],
       "properties": {
-        "targetBrain": { "type": "string", "enum": ["enterprise", "workspace", "personal", "quarantine"] },
-        "adapter": { "type": "string" },
-        "projectRef": { "type": ["string", "null"] },
-        "repositoryPromotionAllowed": { "type": "boolean" }
+        "targetBrain": {
+          "type": "string",
+          "enum": [
+            "enterprise",
+            "workspace",
+            "personal",
+            "quarantine"
+          ]
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "projectRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repositoryPromotionAllowed": {
+          "type": "boolean"
+        }
       }
     },
-    "requiredGates": { "type": "array", "items": { "type": "string" } },
-    "hardStops": { "type": "array", "items": { "type": "string" } },
+    "requiredGates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hardStops": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "boundaries": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["externalCalls", "cloudWrites", "automaticPromotions", "sourceMutations"],
+      "required": [
+        "externalCalls",
+        "cloudWrites",
+        "automaticPromotions",
+        "sourceMutations"
+      ],
       "properties": {
-        "externalCalls": { "const": 0 },
-        "cloudWrites": { "const": 0 },
-        "automaticPromotions": { "const": 0 },
-        "sourceMutations": { "const": 0 }
+        "externalCalls": {
+          "const": 0
+        },
+        "cloudWrites": {
+          "const": 0
+        },
+        "automaticPromotions": {
+          "const": 0
+        },
+        "sourceMutations": {
+          "const": 0
+        }
       }
     }
   }

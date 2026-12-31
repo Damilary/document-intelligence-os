@@ -17,10 +17,11 @@ from .register import (
     verify_manifest,
 )
 
-__version__ = "0.1.0"
+from ._version import SCHEMA_VERSION, __version__
 
 __all__ = [
     "__version__",
+    "SCHEMA_VERSION",
     "CLASSIFICATIONS",
     "SENSITIVITY_LEVELS",
     "build_answer_register",

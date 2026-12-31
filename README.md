@@ -2,7 +2,7 @@
 
 Deterministic, local-first document intake, SHA-256 revision locking, contradiction detection, and classified answer-register engine for high-stakes Markdown and plain-text corpora.
 
-Zero LLM calls. Zero cloud writes. Zero automatic knowledge promotions. Zero runtime dependencies (Python 3.11+ standard library only).
+Version 0.1.1. Zero LLM calls. Zero cloud writes. Zero automatic knowledge promotions. Zero runtime dependencies (Python 3.11+ standard library only).
 
 ## Why I built this
 
@@ -39,7 +39,7 @@ flowchart LR
 - **Deterministic corpus intake (`doc-intel intake`)**: Scans `.md`, `.markdown`, and `.txt` files in sorted POSIX order, ignores unsupported extensions cleanly, excludes secret-like lines before extraction, deduplicates exact matches, detects polarity conflicts (`is active` vs `is paused`) and key-value conflicts (`Pilot budget: 12000 USD` vs `18500 USD`), and writes a SHA-256-locked receipt with zero raw source bodies stored.
 - **Revision-lock verification (`doc-intel verify-receipt`)**: Recomputes the canonical receipt SHA-256, verifies every boundary counter is `0`, and checks live files on disk for `REVISION_DRIFT` or `SOURCE_MISSING`.
 - **Classified answer registers (`doc-intel build-register`)**: Maps 100% of extracted question candidates into JSON, Markdown, and a SHA-256 manifest. Fails closed if any question is unanswered, references an unknown evidence ID, mismatches the source revision hash, or marks an item `OWNER_ONLY_UNKNOWN` without an explicit input gate.
-- **Draft 2020-12 JSON Schemas**: Formal schemas under `schemas/` for requests, plans, receipts, answer registers, and manifests.
+- **Draft 2020-12 JSON Schemas**: Formal schemas are packaged at `src/document_intelligence/_schemas/` and mirrored under `schemas/` for repository browsing.
 
 ## Quickstart
 
@@ -101,11 +101,23 @@ This package enforces five zero-value boundary invariants on every receipt:
 ## Tests and hygiene checks
 
 ```bash
-python -m unittest discover -s tests -v
+DOC_INTEL_TEST_SRC=1 python -m unittest discover -s tests -v
 python scripts/check_repo.py
 ```
 
-## Origin and attribution
+## License
 
-Created and maintained by Abdulrahman Damilare Jimoh at [Veloce Creative](https://github.com/veloce-creative).
-Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution details.
+Licensed under the [Apache License 2.0](LICENSE). Attribution notices are provided in [NOTICE](NOTICE).
+
+
+## Reproducible intake
+
+Pass `--as-of` with an ISO-8601 timestamp (including a timezone) to make repeated intake runs over unchanged input bytes produce the same receipt digest:
+
+```bash
+doc-intel intake --source ./corpus --output receipt.json --as-of 2026-12-31T00:00:00Z
+```
+
+Source hashes cover exact file bytes, including original line endings. Decoded `splitlines()` values are used only for extraction and source line numbers. The receipt digest is an unkeyed SHA-256 integrity check and must not be described as a digital signature.
+
+The five receipt boundary counters `providerCalls`, `llmCalls`, `cloudWrites`, `automaticPromotions`, and `rawSourceBodiesPersisted` must remain zero.

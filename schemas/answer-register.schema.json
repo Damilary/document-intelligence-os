@@ -18,38 +18,108 @@
     "mappedQuestions",
     "automaticPromotions",
     "providerCalls",
-    "entries"
+    "entries",
+    "boundaries"
   ],
   "properties": {
-    "schemaVersion": { "type": "string" },
-    "title": { "type": "string" },
-    "generatedAt": { "type": "string" },
-    "sourceRunId": { "type": "string" },
-    "sourceReceiptSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "sourceRunId": {
+      "type": "string"
+    },
+    "sourceReceiptSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
     "sourceRevisions": {
       "type": "object",
-      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
     },
-    "scope": { "type": "string" },
-    "classificationDefinitions": { "type": "object" },
+    "scope": {
+      "type": "string"
+    },
+    "classificationDefinitions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "VERIFIED_CURRENT",
+        "STRONG_INFERENCE",
+        "OWNER_ONLY_UNKNOWN",
+        "RESEARCH_REQUIRED"
+      ],
+      "properties": {
+        "VERIFIED_CURRENT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "STRONG_INFERENCE": {
+          "type": "string",
+          "minLength": 1
+        },
+        "OWNER_ONLY_UNKNOWN": {
+          "type": "string",
+          "minLength": 1
+        },
+        "RESEARCH_REQUIRED": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "evidenceRegister": {
       "type": "object",
-      "additionalProperties": { "type": "string" }
+      "additionalProperties": {
+        "type": "string"
+      }
     },
     "counts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["VERIFIED_CURRENT", "STRONG_INFERENCE", "OWNER_ONLY_UNKNOWN", "RESEARCH_REQUIRED"],
+      "required": [
+        "VERIFIED_CURRENT",
+        "STRONG_INFERENCE",
+        "OWNER_ONLY_UNKNOWN",
+        "RESEARCH_REQUIRED"
+      ],
       "properties": {
-        "VERIFIED_CURRENT": { "type": "integer", "minimum": 0 },
-        "STRONG_INFERENCE": { "type": "integer", "minimum": 0 },
-        "OWNER_ONLY_UNKNOWN": { "type": "integer", "minimum": 0 },
-        "RESEARCH_REQUIRED": { "type": "integer", "minimum": 0 }
+        "VERIFIED_CURRENT": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "STRONG_INFERENCE": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "OWNER_ONLY_UNKNOWN": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "RESEARCH_REQUIRED": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
-    "mappedQuestions": { "type": "integer", "minimum": 1 },
-    "automaticPromotions": { "const": 0 },
-    "providerCalls": { "const": 0 },
+    "mappedQuestions": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "automaticPromotions": {
+      "const": 0
+    },
+    "providerCalls": {
+      "const": 0
+    },
     "entries": {
       "type": "array",
       "minItems": 1,
@@ -70,20 +140,83 @@
           "promotionOrInputGate"
         ],
         "properties": {
-          "questionNumber": { "type": "integer", "minimum": 1 },
-          "questionId": { "type": "string" },
-          "sourceId": { "type": "string" },
-          "sourceRevisionSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-          "sourceLineStart": { "type": "integer", "minimum": 1 },
-          "sourceLineEnd": { "type": "integer", "minimum": 1 },
-          "question": { "type": "string" },
+          "questionNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "questionId": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceRevisionSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sourceLineStart": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sourceLineEnd": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "question": {
+            "type": "string"
+          },
           "classification": {
             "type": "string",
-            "enum": ["VERIFIED_CURRENT", "STRONG_INFERENCE", "OWNER_ONLY_UNKNOWN", "RESEARCH_REQUIRED"]
+            "enum": [
+              "VERIFIED_CURRENT",
+              "STRONG_INFERENCE",
+              "OWNER_ONLY_UNKNOWN",
+              "RESEARCH_REQUIRED"
+            ]
           },
-          "answer": { "type": "string", "minLength": 1 },
-          "evidenceBasis": { "type": "array", "minItems": 1, "items": { "type": "string" } },
-          "promotionOrInputGate": { "type": "string", "minLength": 1 }
+          "answer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidenceBasis": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "promotionOrInputGate": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerCalls",
+        "llmCalls",
+        "cloudWrites",
+        "automaticPromotions",
+        "rawSourceBodiesPersisted"
+      ],
+      "properties": {
+        "providerCalls": {
+          "const": 0
+        },
+        "llmCalls": {
+          "const": 0
+        },
+        "cloudWrites": {
+          "const": 0
+        },
+        "automaticPromotions": {
+          "const": 0
+        },
+        "rawSourceBodiesPersisted": {
+          "const": 0
         }
       }
     }

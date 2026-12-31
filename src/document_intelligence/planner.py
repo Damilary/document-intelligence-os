@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import datetime as dt
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from .hashing import sha256_file
+from ._version import SCHEMA_VERSION
 
-SCHEMA_VERSION = "1.0.0"
 SENSITIVITY_LEVELS: tuple[str, ...] = ("public", "internal", "confidential", "restricted")
 SOURCE_KINDS: tuple[str, ...] = ("document", "directory", "notes", "export")
 TARGET_BRAINS: tuple[str, ...] = ("enterprise", "workspace", "personal", "quarantine")
@@ -25,6 +25,44 @@ BASE_REQUIRED_GATES: list[str] = [
 
 def _utc_now_iso() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+
+
+def _resolve_safe_source_path(source_ref: str, source_root: Path | None) -> Path:
+    """Resolve a source path without accepting absolute paths, traversal, or symlinks."""
+    normalized = source_ref.replace("\\", "/")
+    relative = Path(normalized)
+    windows_relative = PureWindowsPath(source_ref)
+    if (
+        not normalized
+        or relative.is_absolute()
+        or windows_relative.is_absolute()
+        or ".." in relative.parts
+        or ".." in windows_relative.parts
+    ):
+        raise ValueError("sourcePath must be a non-empty relative path without '..' components.")
+
+    if source_root is None:
+        anchor = Path.cwd().resolve()
+        candidate = relative
+    else:
+        if source_root.is_symlink():
+            raise ValueError("source_root must not be a symlink.")
+        anchor = source_root.resolve()
+        candidate = anchor / relative
+
+    resolved = candidate.resolve()
+    if not resolved.is_relative_to(anchor):
+        raise ValueError("sourcePath resolves outside source_root.")
+
+    current = anchor
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"Symlinks are not allowed in sourcePath: {source_ref}")
+
+    return candidate
 
 
 def build_intake_plan(
@@ -73,7 +111,7 @@ def build_intake_plan(
 
     owner_approved = bool(request["ownerApproved"])
     source_ref = str(request["sourcePath"]).strip()
-    source_path = (source_root / source_ref) if source_root is not None else Path(source_ref)
+    source_path = _resolve_safe_source_path(source_ref, source_root)
 
     hard_stops: list[str] = []
     gates = list(BASE_REQUIRED_GATES)
@@ -118,6 +156,7 @@ def build_intake_plan(
             "sourcePath": source_ref.replace("\\", "/"),
             "sourceKind": source_kind,
             "sensitivity": sensitivity,
+            "ownerApproved": owner_approved,
             "sha256": content_sha,
             "bytes": size_bytes,
             "observedAt": observed_at or _utc_now_iso(),

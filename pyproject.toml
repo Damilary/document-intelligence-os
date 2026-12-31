@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "document-intelligence-os"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Deterministic, local-first document intake, SHA-256 revision locking, contradiction detection, and classified answer-register engine."
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 authors = [
   { name = "Abdulrahman Damilare Jimoh" },
@@ -41,3 +42,9 @@ Organization = "https://github.com/veloce-creative"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "document_intelligence._version.__version__" }
+
+[tool.setuptools.package-data]
+document_intelligence = ["_schemas/*.json"]
