@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.14"
+          - os: windows-latest
+            python-version: "3.14"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package with dev extras
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]"
+      - name: Run repository hygiene and privacy checks
+        run: python scripts/check_repo.py
+      - name: Run unit test suite
+        run: python -m unittest discover -s tests -v
+      - name: Smoke-test CLI on fictional Harborline Studio pack
+        shell: bash
+        run: |
+          TMPDIR_RUN="$(mktemp -d)"
+          doc-intel plan \
+            --request examples/fictional-founder-pack/intake-request.json \
+            --source-root examples/fictional-founder-pack \
+            --output "$TMPDIR_RUN/plan.json"
+          doc-intel intake \
+            --source examples/fictional-founder-pack/corpus \
+            --output "$TMPDIR_RUN/receipt.json"
+          doc-intel verify-receipt \
+            --receipt "$TMPDIR_RUN/receipt.json" \
+            --source examples/fictional-founder-pack/corpus
+          doc-intel build-register \
+            --receipt "$TMPDIR_RUN/receipt.json" \
+            --answers examples/fictional-founder-pack/answers.json \
+            --evidence examples/fictional-founder-pack/evidence.json \
+            --output-dir "$TMPDIR_RUN/register"
+          doc-intel verify-manifest \
+            --manifest "$TMPDIR_RUN/register/answer-register.manifest.json"

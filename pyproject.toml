@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "document-intelligence-os"
+version = "0.1.0"
+description = "Deterministic, local-first document intake, SHA-256 revision locking, contradiction detection, and classified answer-register engine."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Abdulrahman Damilare Jimoh" },
+]
+keywords = ["document-intelligence", "provenance", "sha256", "governance", "markdown", "local-first"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Text Processing :: Markup :: Markdown",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["jsonschema>=4.21"]
+
+[project.scripts]
+doc-intel = "document_intelligence.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Damilary/document-intelligence-os"
+Repository = "https://github.com/Damilary/document-intelligence-os"
+Issues = "https://github.com/Damilary/document-intelligence-os/issues"
+Organization = "https://github.com/veloce-creative"
+
+[tool.setuptools.packages.find]
+where = ["src"]

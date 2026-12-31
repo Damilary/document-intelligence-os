@@ -1,0 +1,38 @@
+{
+  "cand_a8de492419c4c208": {
+    "classification": "STRONG_INFERENCE",
+    "answer": "South Jetty is the strongest next test site because it shares the same shelf depth profile as North Cove.",
+    "evidenceBasis": ["E1", "E2"],
+    "promotionOrInputGate": "OWNER_SITE_SELECTION"
+  },
+  "cand_ef541c028ae737da": {
+    "classification": "OWNER_ONLY_UNKNOWN",
+    "answer": "Final permit sign-off authority is not listed in the fictional corpus and must be assigned by the Harborline studio lead.",
+    "evidenceBasis": ["E4"],
+    "promotionOrInputGate": "OWNER_SIGN_OFF_ASSIGNMENT"
+  },
+  "cand_3cc917f079dee79b": {
+    "classification": "VERIFIED_CURRENT",
+    "answer": "A 90-day swap cycle kept bench replacement time near three hours per buoy in the North Cove test log.",
+    "evidenceBasis": ["E1", "E2"],
+    "promotionOrInputGate": "NONE"
+  },
+  "cand_4380d62d87e40b92": {
+    "classification": "STRONG_INFERENCE",
+    "answer": "Non-commercial research licensing looks sensible after the raw spectrogram schema is finalized, but commercial terms remain open.",
+    "evidenceBasis": ["E3"],
+    "promotionOrInputGate": "OWNER_LICENSING_DECISION"
+  },
+  "cand_ad1edb0a7afd709a": {
+    "classification": "OWNER_ONLY_UNKNOWN",
+    "answer": "Monthly cash reserve figures are excluded from the shared corpus and must come from the private studio ledger.",
+    "evidenceBasis": ["E2"],
+    "promotionOrInputGate": "PRIVATE_FINANCE_INPUT"
+  },
+  "cand_07219c2c8e470c19": {
+    "classification": "RESEARCH_REQUIRED",
+    "answer": "Verify the active regional maritime acoustic frequency cap against the latest port-authority bulletin before deployment.",
+    "evidenceBasis": ["E4"],
+    "promotionOrInputGate": "PRIMARY_SOURCE_REGULATORY_CHECK"
+  }
+}

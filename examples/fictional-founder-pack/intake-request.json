@@ -1,0 +1,11 @@
+{
+  "intakeId": "HARBORLINE-DEMO-01",
+  "sourcePath": "corpus/harborline-studio-strategy.md",
+  "sourceKind": "document",
+  "sensitivity": "internal",
+  "ownerApproved": true,
+  "intendedUse": "Demonstrate local intake planning, contradiction flagging, and classified Q&A registers.",
+  "targetBrain": "enterprise",
+  "projectRef": "harborline-studio-demo",
+  "requestedOperations": ["classify", "route", "review"]
+}

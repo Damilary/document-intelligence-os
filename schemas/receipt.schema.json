@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Damilary/document-intelligence-os/schemas/receipt.schema.json",
+  "title": "Document Intelligence Intake Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "mode",
+    "createdAt",
+    "sources",
+    "candidates",
+    "duplicatesSuppressed",
+    "contradictions",
+    "promotionQueue",
+    "secretLikeLinesExcluded",
+    "unsupportedFiles",
+    "boundaries",
+    "receiptSha256"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "runId": { "type": "string", "pattern": "^run_[0-9a-f]{24}$" },
+    "mode": { "type": "string" },
+    "createdAt": { "type": "string" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceId", "sourceLabel", "sourceKind", "contentSha256", "bytes", "modifiedAt", "stale", "ingestedAt"],
+        "properties": {
+          "sourceId": { "type": "string" },
+          "sourceLabel": { "type": "string" },
+          "sourceKind": { "type": "string", "enum": ["markdown", "text"] },
+          "contentSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "modifiedAt": { "type": "string" },
+          "stale": { "type": "boolean" },
+          "ingestedAt": { "type": "string" }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidateId",
+          "type",
+          "statement",
+          "normalizedStatement",
+          "confidence",
+          "reviewState",
+          "sourceId",
+          "sourceRevisionSha256",
+          "lineStart",
+          "lineEnd",
+          "extractionRule",
+          "candidateSha256"
+        ],
+        "properties": {
+          "candidateId": { "type": "string" },
+          "type": { "type": "string", "enum": ["question", "decision", "commitment"] },
+          "statement": { "type": "string" },
+          "normalizedStatement": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["explicit"] },
+          "reviewState": { "type": "string", "enum": ["candidate"] },
+          "sourceId": { "type": "string" },
+          "sourceRevisionSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "lineStart": { "type": "integer", "minimum": 1 },
+          "lineEnd": { "type": "integer", "minimum": 1 },
+          "extractionRule": { "type": "string" },
+          "candidateSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "duplicatesSuppressed": { "type": "integer", "minimum": 0 },
+    "contradictions": { "type": "array" },
+    "promotionQueue": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["promotionId", "candidateId", "destinationClass", "requestedState", "authorityEffect", "requiresOwnerApproval", "reason"],
+        "properties": {
+          "promotionId": { "type": "string" },
+          "candidateId": { "type": "string" },
+          "destinationClass": { "type": "string" },
+          "requestedState": { "const": "review-required" },
+          "authorityEffect": { "const": "none" },
+          "requiresOwnerApproval": { "const": true },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "secretLikeLinesExcluded": { "type": "integer", "minimum": 0 },
+    "unsupportedFiles": { "type": "array", "items": { "type": "string" } },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerCalls", "llmCalls", "cloudWrites", "automaticPromotions", "rawSourceBodiesPersisted"],
+      "properties": {
+        "providerCalls": { "const": 0 },
+        "llmCalls": { "const": 0 },
+        "cloudWrites": { "const": 0 },
+        "automaticPromotions": { "const": 0 },
+        "rawSourceBodiesPersisted": { "const": 0 }
+      }
+    },
+    "receiptSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}
