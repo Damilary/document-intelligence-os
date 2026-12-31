@@ -21,15 +21,15 @@ from ._version import SCHEMA_VERSION, __version__
 
 __all__ = [
     "__version__",
-    "SCHEMA_VERSION",
-    "CLASSIFICATIONS",
-    "SENSITIVITY_LEVELS",
     "build_answer_register",
     "build_intake_plan",
     "canonical_json_bytes",
+    "CLASSIFICATIONS",
     "compute_receipt_sha256",
     "render_register_markdown",
     "run_intake",
+    "SCHEMA_VERSION",
+    "SENSITIVITY_LEVELS",
     "sha256_bytes",
     "sha256_file",
     "sha256_text",

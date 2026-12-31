@@ -6,8 +6,8 @@ import datetime as dt
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
-from .hashing import sha256_file
 from ._version import SCHEMA_VERSION
+from .hashing import sha256_file
 
 SENSITIVITY_LEVELS: tuple[str, ...] = ("public", "internal", "confidential", "restricted")
 SOURCE_KINDS: tuple[str, ...] = ("document", "directory", "notes", "export")
@@ -24,9 +24,7 @@ BASE_REQUIRED_GATES: list[str] = [
 
 
 def _utc_now_iso() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-
-
+    return dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def _resolve_safe_source_path(source_ref: str, source_root: Path | None) -> Path:
@@ -38,6 +36,7 @@ def _resolve_safe_source_path(source_ref: str, source_root: Path | None) -> Path
         not normalized
         or relative.is_absolute()
         or windows_relative.is_absolute()
+        or bool(windows_relative.drive or windows_relative.root)
         or ".." in relative.parts
         or ".." in windows_relative.parts
     ):

@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from importlib.resources import files
 from pathlib import Path
+from typing import ClassVar
 
 import jsonschema
 
@@ -16,12 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent
 if os.environ.get("DOC_INTEL_TEST_SRC") == "1":
     sys.path.insert(0, str(ROOT / "src"))
 
-from document_intelligence import SCHEMA_VERSION, build_answer_register, build_intake_plan, run_intake  # noqa: E402
-from document_intelligence.register import write_register_bundle  # noqa: E402
+from document_intelligence import SCHEMA_VERSION, build_answer_register, build_intake_plan, run_intake
+from document_intelligence.register import write_register_bundle
 
 
 class TestSchemasAndExample(unittest.TestCase):
-    EXPECTED = {
+    EXPECTED: ClassVar[set[str]] = {
         "intake-request.schema.json",
         "intake-plan.schema.json",
         "receipt.schema.json",

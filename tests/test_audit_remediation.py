@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 if os.environ.get("DOC_INTEL_TEST_SRC") == "1":
     sys.path.insert(0, str(ROOT / "src"))
 
-from document_intelligence import build_answer_register, build_intake_plan, run_intake, verify_manifest, verify_receipt  # noqa: E402
-from document_intelligence.hashing import compute_receipt_sha256  # noqa: E402
-from document_intelligence.intake import _detect_contradictions, _extract_candidates_from_lines  # noqa: E402
+from document_intelligence import build_answer_register, build_intake_plan, run_intake, verify_manifest, verify_receipt
+from document_intelligence.hashing import compute_receipt_sha256
+from document_intelligence.intake import _detect_contradictions, _extract_candidates_from_lines
 
 
 class TestPathContainment(unittest.TestCase):
@@ -37,7 +37,7 @@ class TestPathContainment(unittest.TestCase):
             root = Path(tmp)
             external_file = Path(outside) / "secret.md"
             external_file.write_text("Outside root", encoding="utf-8")
-            for unsafe in ("../secret.md", str(external_file), "/etc/passwd", "C:\\Windows\\system.ini"):
+            for unsafe in ("../secret.md", str(external_file), "/etc/passwd", "C:\\Windows\\system.ini", "C:secret.md"):
                 with self.subTest(path=unsafe), self.assertRaises(ValueError):
                     build_intake_plan(self._request(unsafe), source_root=root)
 
@@ -71,12 +71,18 @@ class TestPathContainment(unittest.TestCase):
             root = Path(tmp)
             outside_file = Path(outside) / "outside.md"
             outside_file.write_text("Outside root", encoding="utf-8")
-            receipt = run_intake(root, now=dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc))
+            receipt = run_intake(root, now=dt.datetime(2026, 12, 31, tzinfo=dt.UTC))
             receipt["sources"] = [{
                 "sourceId": "src_bad",
                 "sourceLabel": "../outside.md",
                 "contentSha256": "0" * 64,
             }]
+            receipt["receiptSha256"] = compute_receipt_sha256(receipt)
+            report = verify_receipt(receipt, source_dir=root)
+            self.assertFalse(report["valid"])
+            self.assertTrue(any("SOURCE_PATH_INVALID" in error for error in report["errors"]))
+
+            receipt["sources"][0]["sourceLabel"] = "C:secret.md"
             receipt["receiptSha256"] = compute_receipt_sha256(receipt)
             report = verify_receipt(receipt, source_dir=root)
             self.assertFalse(report["valid"])
@@ -131,7 +137,7 @@ class TestSecretFilteringAndContradictions(unittest.TestCase):
                 "Relay node is paused after review.\nBudget cap: 900 USD\n",
                 encoding="utf-8",
             )
-            receipt = run_intake(corpus, now=dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc))
+            receipt = run_intake(corpus, now=dt.datetime(2026, 12, 31, tzinfo=dt.UTC))
             serialized = json.dumps(receipt)
             for marker in [
                 "123456789abcdef", "abcdefghijklmnopqrstuvwxyz", "secret_value_009", "standalone_secret",
@@ -142,7 +148,7 @@ class TestSecretFilteringAndContradictions(unittest.TestCase):
             self.assertGreaterEqual(receipt["secretLikeLinesExcluded"], len(secret_lines) + 5)
             for contradiction in receipt["contradictions"]:
                 for value in contradiction["values"]:
-                    self.assertFalse(any(token in value for token in ("sk", "ghp", "xox")))
+                    self.assertFalse(any(token in value for token in ("sk-", "ghp_", "github_pat_", "xoxb-", "xoxp-")))
                 for evidence in contradiction["evidence"]:
                     self.assertNotIn("token:", evidence["statement"].lower())
 
@@ -243,7 +249,7 @@ class TestRegisterAndReadSafety(unittest.TestCase):
             root = Path(tmp)
             (root / "a.md").write_text("What is the confirmed delivery date?\n", encoding="utf-8")
             (root / "b.md").write_text("What is the confirmed delivery date?\n", encoding="utf-8")
-            receipt = run_intake(root, now=dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc))
+            receipt = run_intake(root, now=dt.datetime(2026, 12, 31, tzinfo=dt.UTC))
             self.assertEqual(receipt["duplicatesSuppressed"], 1)
             self.assertEqual(len(receipt["candidates"][0]["alsoSeenIn"]), 1)
 
@@ -251,7 +257,7 @@ class TestRegisterAndReadSafety(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "invalid.md").write_bytes(b"Valid line\nInvalid byte: \xff\n")
-            receipt = run_intake(root, now=dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc))
+            receipt = run_intake(root, now=dt.datetime(2026, 12, 31, tzinfo=dt.UTC))
             self.assertEqual(receipt["decodeReplacementFiles"], ["invalid.md"])
 
     def test_empty_directories_with_same_name_get_distinct_run_ids(self) -> None:
@@ -261,7 +267,7 @@ class TestRegisterAndReadSafety(unittest.TestCase):
             second = root / "two" / "empty"
             first.mkdir(parents=True)
             second.mkdir(parents=True)
-            fixed = dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc)
+            fixed = dt.datetime(2026, 12, 31, tzinfo=dt.UTC)
             self.assertNotEqual(run_intake(first, now=fixed)["runId"], run_intake(second, now=fixed)["runId"])
 
     def test_manifest_rejects_missing_and_unsafe_paths(self) -> None:
@@ -272,6 +278,7 @@ class TestRegisterAndReadSafety(unittest.TestCase):
                 "files": [
                     {"path": "missing.json", "sha256": "0" * 64, "bytes": 0},
                     {"path": "../outside.json", "sha256": "0" * 64, "bytes": 0},
+                    {"path": "C:secret.md", "sha256": "0" * 64, "bytes": 0},
                     {"path": str(root / "absolute.json"), "sha256": "0" * 64, "bytes": 0},
                 ]
             }

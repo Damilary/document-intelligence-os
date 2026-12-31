@@ -7,9 +7,9 @@ import json
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from ._version import SCHEMA_VERSION
 from .hashing import sha256_bytes, sha256_file
 from .intake import verify_receipt
-from ._version import SCHEMA_VERSION
 
 CLASSIFICATIONS: tuple[str, ...] = (
     "VERIFIED_CURRENT",
@@ -35,7 +35,7 @@ CLASSIFICATION_DEFINITIONS: dict[str, str] = {
 
 
 def _utc_now_iso() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def build_answer_register(
@@ -222,9 +222,11 @@ def render_register_markdown(register: dict[str, Any]) -> str:
             "",
             "## Interpretation rule",
             "",
-            "A STRONG_INFERENCE entry is a reasoned synthesis, not a settled fact or authority grant. "
-            "An OWNER_ONLY_UNKNOWN entry stays unknown until the owner supplies it through an approved lane. "
-            "A RESEARCH_REQUIRED entry requires fresh primary-source verification when active.",
+            (
+                "A STRONG_INFERENCE entry is a reasoned synthesis, not a settled fact or authority grant. "
+                "An OWNER_ONLY_UNKNOWN entry stays unknown until the owner supplies it through an approved lane. "
+                "A RESEARCH_REQUIRED entry requires fresh primary-source verification when active."
+            ),
             "",
         ]
     )
@@ -299,6 +301,7 @@ def verify_manifest(manifest_path: Path) -> dict[str, Any]:
             not relative_text
             or relative.is_absolute()
             or windows_relative.is_absolute()
+            or bool(windows_relative.drive or windows_relative.root)
             or "\\" in relative_text
             or ".." in relative.parts
             or ".." in windows_relative.parts

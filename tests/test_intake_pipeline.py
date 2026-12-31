@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if os.environ.get("DOC_INTEL_TEST_SRC") == "1":
     sys.path.insert(0, str(ROOT / "src"))
 
-from document_intelligence import run_intake, verify_receipt  # noqa: E402
+from document_intelligence import run_intake, verify_receipt
 
 
 class TestIntakePipeline(unittest.TestCase):
@@ -22,28 +22,26 @@ class TestIntakePipeline(unittest.TestCase):
             corpus = Path(tmp) / "corpus"
             corpus.mkdir()
             (corpus / "a.md").write_text(
-                "\n".join([
-                    "# Alpha Notes",
-                    "Relay node is active in sector north.",
-                    "Budget cap: 5000 USD",
-                    "Decision: Ship calibration build first.",
-                    "Action: Tag release before Friday.",
-                    "- What cadence works for battery checks?",
-                    "DEMO_SECRET_KEY=placeholder_do_not_persist_999",
-                ]) + "\n",
+                """# Alpha Notes
+Relay node is active in sector north.
+Budget cap: 5000 USD
+Decision: Ship calibration build first.
+Action: Tag release before Friday.
+- What cadence works for battery checks?
+DEMO_SECRET_KEY=placeholder_do_not_persist_999
+""",
                 encoding="utf-8",
             )
             (corpus / "b.txt").write_text(
-                "\n".join([
-                    "Relay node is paused for gasket swap.",
-                    "Budget cap: 7500 USD",
-                    "What cadence works for battery checks?",
-                    "Who approves final mooring permits?",
-                ]) + "\n",
+                """Relay node is paused for gasket swap.
+Budget cap: 7500 USD
+What cadence works for battery checks?
+Who approves final mooring permits?
+""",
                 encoding="utf-8",
             )
-            (corpus / "ignore.bin").write_bytes(b"\\x00\\x01\\x02")
-            fixed = dt.datetime(2026, 12, 31, 12, 0, tzinfo=dt.timezone.utc)
+            (corpus / "ignore.bin").write_bytes(b"\x00\x01\x02")
+            fixed = dt.datetime(2026, 12, 31, 12, 0, tzinfo=dt.UTC)
             receipt = run_intake(corpus, now=fixed)
             self.assertEqual(len(receipt["sources"]), 2)
             self.assertEqual(receipt["unsupportedFiles"], ["ignore.bin"])
@@ -76,7 +74,7 @@ class TestIntakePipeline(unittest.TestCase):
 
     def test_determinism_across_repeated_runs(self) -> None:
         corpus = ROOT / "examples" / "fictional-founder-pack" / "corpus"
-        fixed = dt.datetime(2026, 12, 31, 0, 0, tzinfo=dt.timezone.utc)
+        fixed = dt.datetime(2026, 12, 31, 0, 0, tzinfo=dt.UTC)
         first = run_intake(corpus, now=fixed)
         second = run_intake(corpus, now=fixed)
         self.assertEqual(first["receiptSha256"], second["receiptSha256"])

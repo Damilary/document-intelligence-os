@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if os.environ.get("DOC_INTEL_TEST_SRC") == "1":
     sys.path.insert(0, str(ROOT / "src"))
 
-from document_intelligence import (  # noqa: E402
+from document_intelligence import (
     build_intake_plan,
     canonical_json_bytes,
     sha256_file,

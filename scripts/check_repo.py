@@ -27,13 +27,15 @@ FORBIDDEN_SUFFIXES = {".csv", ".html", ".ps1"}
 EMOJI_RE = re.compile(
     "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF]"
 )
-PHONE_RE = re.compile(
+INTERNATIONAL_PHONE_RE = re.compile(r"(?<!\d)\+\d{1,3}[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d{4}(?!\d)")
+NIGERIAN_PHONE_RE = re.compile(
     r"(?<!\d)(?:\+234|234|0)[ -]?(?:70|80|81|90|91)[ -]?\d{3}[ -]?\d{4}(?!\d)"
 )
 WEBMAIL_RE = re.compile(
-    r"[A-Za-z0-9._%+-]+@(?:gmail|yahoo|outlook|hotmail)\.com", re.I
+    r"[A-Za-z0-9._%+-]+@(?:(?:gmail|yahoo|outlook|hotmail|icloud)\.com|proton\.me|protonmail\.com)",
+    re.IGNORECASE,
 )
-WINDOWS_PATH_RE = re.compile(r"[A-Za-z]:\\Users\\[^\\\s]+", re.I)
+WINDOWS_PATH_RE = re.compile(r"[A-Za-z]:\\Users\\[^\\\s]+", re.IGNORECASE)
 POSIX_PATH_RE = re.compile(r"(?:/Users/|/home/)[A-Za-z0-9._-]+/")
 PEM_HEADER_RE = re.compile("BEGIN" + r"\s+(?:RSA|OPENSSH|EC|PGP)\s+PRIVATE\s+KEY")
 MARKDOWN_LINK_RE = re.compile(
@@ -53,7 +55,8 @@ API_KEY_RE = re.compile(
     r"\b(?:" + "|".join(re.escape(prefix) for prefix in API_PREFIXES) + r")[A-Za-z0-9_-]{6,}\b"
 )
 GENERIC_PII_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("PHONE_NUMBER", PHONE_RE),
+    ("INTERNATIONAL_PHONE_NUMBER", INTERNATIONAL_PHONE_RE),
+    ("NIGERIAN_PHONE_NUMBER", NIGERIAN_PHONE_RE),
     ("WEBMAIL_ADDRESS", WEBMAIL_RE),
     ("LOCAL_WINDOWS_PATH", WINDOWS_PATH_RE),
     ("LOCAL_POSIX_HOME_PATH", POSIX_PATH_RE),
@@ -77,7 +80,7 @@ def _load_denylist(denylist_path: Path | None) -> list[re.Pattern[str]]:
     for line in denylist_path.read_text(encoding="utf-8").splitlines():
         term = line.strip()
         if term and not term.startswith("#"):
-            patterns.append(re.compile(term, re.I))
+            patterns.append(re.compile(term, re.IGNORECASE))
     return patterns
 
 
@@ -139,8 +142,12 @@ def _check_license_and_metadata(root: Path) -> list[str]:
         for section in required_license_sections:
             if section not in license_text:
                 errors.append(f"LICENSE: missing canonical Apache content ({section})")
-        if "Copyright 2026" not in notice_text or "APPENDIX:" not in notice_text:
-            errors.append("NOTICE: missing project attribution or standard Apache Appendix")
+        if (
+            "Copyright 2026" not in notice_text
+            or "Veloce Creative" not in notice_text
+            or "APPENDIX:" in notice_text
+        ):
+            errors.append("NOTICE: missing project attribution or contains misplaced Apache Appendix")
         if re.search(r"(?m)^Copyright\s+20\d\d\b", license_text):
             errors.append("LICENSE: custom copyright attribution must live in NOTICE")
     except OSError as exc:

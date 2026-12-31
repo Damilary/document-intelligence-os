@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if os.environ.get("DOC_INTEL_TEST_SRC") == "1":
     sys.path.insert(0, str(ROOT / "src"))
 
-from document_intelligence import build_answer_register, cli, render_register_markdown, run_intake, verify_manifest  # noqa: E402
-from document_intelligence.register import write_register_bundle  # noqa: E402
+from document_intelligence import build_answer_register, cli, render_register_markdown, run_intake, verify_manifest
+from document_intelligence.register import write_register_bundle
 
 
 class TestRegisterAndCLI(unittest.TestCase):

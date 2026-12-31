@@ -33,7 +33,7 @@ def _parse_as_of(value: str | None) -> dt.datetime | None:
         raise ValueError("--as-of must be an ISO-8601 timestamp with a timezone.") from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise ValueError("--as-of must include a timezone, for example 2026-12-31T00:00:00Z.")
-    return parsed.astimezone(dt.timezone.utc)
+    return parsed
 
 
 def _enforce_intake_plan(plan_path: Path) -> dict[str, Any]:

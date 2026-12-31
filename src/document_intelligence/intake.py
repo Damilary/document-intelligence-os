@@ -7,19 +7,19 @@ import re
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from ._version import SCHEMA_VERSION
 from .hashing import (
     compute_receipt_sha256,
     sha256_bytes,
     sha256_text,
     verify_source_revision_lock,
 )
-from ._version import SCHEMA_VERSION
 
 SUPPORTED_EXTENSIONS: frozenset[str] = frozenset({".md", ".txt", ".markdown"})
 
 # Secret-like lines are excluded before any value or statement enters an artifact.
-PEM_BEGIN_PATTERN = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----", re.I)
-PEM_END_PATTERN = re.compile(r"-----END [A-Z0-9 ]*PRIVATE KEY-----", re.I)
+PEM_BEGIN_PATTERN = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----", re.IGNORECASE)
+PEM_END_PATTERN = re.compile(r"-----END [A-Z0-9 ]*PRIVATE KEY-----", re.IGNORECASE)
 SECRET_LINE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"\b[A-Za-z0-9_.-]*(?:api[_-]?key|access[_-]?token|auth[_-]?token|"
@@ -27,11 +27,11 @@ SECRET_LINE_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"private[_-]?key|credential(?:s|[_-]?(?:id|key|token|secret|password))?|"
         r"dsn|database[_-]?url|db[_-]?(?:url|dsn|uri|connection(?:[_-]?string)?)|"
         r"connection[_-]?(?:string|uri))\s*[:=]\s*[\"']?\S+",
-        re.I,
+        re.IGNORECASE,
     ),
-    re.compile(r"^\s*(?:token|secret|client_secret|webhook_secret)\s*[:=]\s*\S+", re.I),
-    re.compile(r"[:=]\s*(?:secret|token|password|passwd|credential)[_-]?[A-Za-z0-9_-]{4,}\b", re.I),
-    re.compile(r"^\s*[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIALS?)\s*[:=]\s*\S+", re.I),
+    re.compile(r"^\s*(?:token|secret|client_secret|webhook_secret)\s*[:=]\s*\S+", re.IGNORECASE),
+    re.compile(r"[:=]\s*(?:secret|token|password|passwd|credential)[_-]?[A-Za-z0-9_-]{4,}\b", re.IGNORECASE),
+    re.compile(r"^\s*[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIALS?)\s*[:=]\s*\S+", re.IGNORECASE),
     re.compile(r"\b" + "sk" + r"-(?:proj-)?[A-Za-z0-9_-]{6,}\b"),
     re.compile(r"\b" + "ghp" + r"_[A-Za-z0-9]{12,}\b"),
     re.compile(r"\b" + "github_pat" + r"_[A-Za-z0-9_]{12,}\b"),
@@ -39,21 +39,21 @@ SECRET_LINE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b" + "A" + "Iza" + r"[0-9A-Za-z_-]{20,}\b"),
     re.compile(r"\b" + "xoxb" + r"-[A-Za-z0-9-]{8,}\b"),
     re.compile(r"\b" + "xoxp" + r"-[A-Za-z0-9-]{8,}\b"),
-    re.compile(r"\bBearer\s+[A-Za-z0-9._\-]{16,}\b", re.I),
+    re.compile(r"\bBearer\s+[A-Za-z0-9._\-]{16,}\b", re.IGNORECASE),
 )
 
 DECISION_PATTERN = re.compile(
     r"^\s*(?:[-*]\s*)?(?:\*\*)?DECISION(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.+)$",
-    re.I,
+    re.IGNORECASE,
 )
 COMMITMENT_PATTERN = re.compile(
     r"^\s*(?:[-*]\s*)?(?:\*\*)?(?:ACTION|TODO|COMMITMENT)(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.+)$",
-    re.I,
+    re.IGNORECASE,
 )
 KEY_VALUE_PATTERN = re.compile(r"^\s*(?:[-*]\s*)?([A-Za-z][A-Za-z0-9 _\-]{2,40})\s*:\s*([^#\n]{1,120})$")
 POLARITY_PATTERN = re.compile(
     r"^\s*(?:[-*]\s*)?([A-Za-z][A-Za-z0-9 _\-]{2,45}?)\s+(is\s+not|is|are\s+not|are)\s+(active|enabled|live|approved|paused|disabled|deprecated|retired)\b",
-    re.I,
+    re.IGNORECASE,
 )
 
 HEADER_STOPLIST: frozenset[str] = frozenset({
@@ -91,7 +91,7 @@ DESTINATION_BY_TYPE: dict[str, str] = {
 
 
 def _utc_now_iso() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def _normalize_statement(text: str) -> str:
@@ -315,10 +315,10 @@ def run_intake(
     if not root.exists() or not root.is_dir():
         raise FileNotFoundError(f"Source directory does not exist: {root}")
 
-    reference_time = now or dt.datetime.now(dt.timezone.utc)
+    reference_time = now or dt.datetime.now(dt.UTC)
     if reference_time.tzinfo is None:
-        reference_time = reference_time.replace(tzinfo=dt.timezone.utc)
-    reference_time = reference_time.astimezone(dt.timezone.utc)
+        reference_time = reference_time.replace(tzinfo=dt.UTC)
+    reference_time = reference_time.astimezone(dt.UTC)
     created_at = reference_time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
     sources: list[dict[str, Any]] = []
@@ -354,7 +354,7 @@ def run_intake(
             decode_replacement_files.append(relative_label)
 
         stat = file_path.stat()
-        modified_dt = dt.datetime.fromtimestamp(stat.st_mtime, tz=dt.timezone.utc)
+        modified_dt = dt.datetime.fromtimestamp(stat.st_mtime, tz=dt.UTC)
         age_days = (reference_time - modified_dt).total_seconds() / 86400.0
         source_id = f"src_{sha256_text(relative_label)[:12]}"
         sources.append(
@@ -459,6 +459,7 @@ def _resolve_receipt_source(root: Path, source_label: str) -> Path:
         or "\\" in source_label
         or relative.is_absolute()
         or windows_relative.is_absolute()
+        or bool(windows_relative.drive or windows_relative.root)
         or ".." in relative.parts
         or ".." in windows_relative.parts
     ):

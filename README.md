@@ -105,9 +105,13 @@ DOC_INTEL_TEST_SRC=1 python -m unittest discover -s tests -v
 python scripts/check_repo.py
 ```
 
+## Origin and attribution
+
+Created and maintained by Abdulrahman Damilare Jimoh at [Veloce Creative](https://github.com/veloce-creative).
+
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE). Attribution notices are provided in [NOTICE](NOTICE).
+Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution details.
 
 
 ## Reproducible intake
