@@ -14,9 +14,17 @@ ROOT = Path(__file__).resolve().parent.parent
 if os.environ.get("DOC_INTEL_TEST_SRC") == "1":
     sys.path.insert(0, str(ROOT / "src"))
 
-from document_intelligence import build_answer_register, build_intake_plan, run_intake, verify_manifest, verify_receipt
+from document_intelligence import (
+    build_intake_plan,
+    run_intake,
+    verify_manifest,
+    verify_receipt,
+)
 from document_intelligence.hashing import compute_receipt_sha256
-from document_intelligence.intake import _detect_contradictions, _extract_candidates_from_lines
+from document_intelligence.intake import (
+    _detect_contradictions,
+    _extract_candidates_from_lines,
+)
 
 
 class TestPathContainment(unittest.TestCase):

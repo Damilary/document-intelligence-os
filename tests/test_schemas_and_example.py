@@ -17,7 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent
 if os.environ.get("DOC_INTEL_TEST_SRC") == "1":
     sys.path.insert(0, str(ROOT / "src"))
 
-from document_intelligence import SCHEMA_VERSION, build_answer_register, build_intake_plan, run_intake
+from document_intelligence import (
+    SCHEMA_VERSION,
+    build_answer_register,
+    build_intake_plan,
+    run_intake,
+)
 from document_intelligence.register import write_register_bundle
 
 

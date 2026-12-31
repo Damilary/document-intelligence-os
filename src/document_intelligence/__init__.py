@@ -1,5 +1,6 @@
 """Deterministic, local-first document intelligence engine."""
 
+from ._version import SCHEMA_VERSION, __version__
 from .hashing import (
     canonical_json_bytes,
     compute_receipt_sha256,
@@ -17,19 +18,17 @@ from .register import (
     verify_manifest,
 )
 
-from ._version import SCHEMA_VERSION, __version__
-
 __all__ = [
+    "CLASSIFICATIONS",
+    "SCHEMA_VERSION",
+    "SENSITIVITY_LEVELS",
     "__version__",
     "build_answer_register",
     "build_intake_plan",
     "canonical_json_bytes",
-    "CLASSIFICATIONS",
     "compute_receipt_sha256",
     "render_register_markdown",
     "run_intake",
-    "SCHEMA_VERSION",
-    "SENSITIVITY_LEVELS",
     "sha256_bytes",
     "sha256_file",
     "sha256_text",

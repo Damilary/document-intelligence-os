@@ -28,7 +28,7 @@ def _parse_as_of(value: str | None) -> dt.datetime | None:
     if value is None:
         return None
     try:
-        parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = dt.datetime.fromisoformat(value)
     except ValueError as exc:
         raise ValueError("--as-of must be an ISO-8601 timestamp with a timezone.") from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None:
