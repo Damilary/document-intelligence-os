@@ -229,6 +229,18 @@ class TestSecretFilteringAndContradictions(unittest.TestCase):
         )
         self.assertEqual(approved_assertions[0]["value"], "not:approved")
 
+    def test_negated_active_is_compatible_with_paused(self) -> None:
+        _, _, not_active = _extract_candidates_from_lines(
+            ["Project is not active"], "src_a", "0" * 64
+        )
+        _, _, paused = _extract_candidates_from_lines(
+            ["Project is paused"], "src_b", "1" * 64
+        )
+        self.assertEqual(not_active[0]["value"], "not:active")
+        self.assertEqual(paused[0]["value"], "paused")
+        self.assertEqual(_detect_contradictions(not_active + paused), [])
+        self.assertEqual(_detect_contradictions(paused + not_active), [])
+
     def test_metadata_header_stop_list_avoids_false_conflicts(self) -> None:
         lines = [
             "Date: 2026-01-01", "Date: 2026-01-02",

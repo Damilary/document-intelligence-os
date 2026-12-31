@@ -113,8 +113,9 @@ Created and maintained by Abdulrahman Damilare Jimoh at [Veloce Creative](https:
 
 Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution details.
 
-
 ## Reproducible intake
+
+Polarity checks only report configured opposite-state pairs. Explicit negation remains literal, so `is not active` and `is paused` are compatible assertions: a paused item is not active.
 
 Pass `--as-of` with an ISO-8601 timestamp (including a timezone) to make repeated intake runs over unchanged input bytes produce the same receipt digest:
 
